@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Croatia flag">
+  <rect width="48" height="10.67" fill="#f00"/>
+  <rect y="10.67" width="48" height="10.66" fill="#fff"/>
+  <rect y="21.33" width="48" height="10.67" fill="#171796"/>
+  <path d="M20 9h8v9.5c0 4-4 6-4 6s-4-2-4-6V9z" fill="#d61f2a" stroke="#fff" stroke-width=".8"/>
+  <path d="M22 9h2v3h-2zm4 0h2v3h-2zm-6 3h2v3h-2zm4 0h2v3h-2zm-2 3h2v3h-2zm4 0h2v3h-2z" fill="#fff"/>
+</svg>

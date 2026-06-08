@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">E02-ryanair-flag</title>
+  <desc id="desc">Simplified local flag artwork for Ryanair collectible airline card UI.</desc>
+  <rect width="85" height="160" fill="#169b62"/>
+  <rect x="85" width="86" height="160" fill="#fff"/>
+  <rect x="171" width="85" height="160" fill="#ff883e"/>
+</svg>

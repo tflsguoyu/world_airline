@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Cyprus flag">
+  <rect width="48" height="32" fill="#fff"/>
+  <path d="M18 12c3-4 10-4 13 0 2 3-1 7-6 7-6 0-10-3-7-7z" fill="#d57800"/>
+  <path d="M17 23c4 2 10 2 14 0" fill="none" stroke="#4e8f3a" stroke-width="2" stroke-linecap="round"/>
+</svg>

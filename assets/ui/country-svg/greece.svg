@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Greece flag">
+  <rect width="48" height="32" fill="#0d5eaf"/>
+  <path d="M0 3.56h48M0 10.67h48M0 17.78h48M0 24.89h48" stroke="#fff" stroke-width="3.56"/>
+  <path d="M0 0h21.34v17.78H0z" fill="#0d5eaf"/>
+  <path d="M8.89 0h3.56v17.78H8.89zM0 7.11h21.34v3.56H0z" fill="#fff"/>
+</svg>

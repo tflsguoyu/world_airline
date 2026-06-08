@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">E05-avianca-flag</title>
+  <desc id="desc">Simplified local flag artwork for Avianca collectible airline card UI.</desc>
+  <rect width="256" height="80" fill="#fcd116"/>
+  <rect y="80" width="256" height="40" fill="#003893"/>
+  <rect y="120" width="256" height="40" fill="#ce1126"/>
+</svg>

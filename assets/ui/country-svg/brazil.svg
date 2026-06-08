@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">E10-azul-brazilian-airlines-flag</title>
+  <desc id="desc">Simplified local flag artwork for Azul Brazilian Airlines collectible airline card UI.</desc>
+  <rect width="256" height="160" fill="#009b3a"/>
+  <path d="M128 18 234 80 128 142 22 80z" fill="#ffdf00"/>
+  <circle cx="128" cy="80" r="42" fill="#002776"/>
+  <path d="M86 70c34 22 70 28 108 18" stroke="#fff" stroke-width="10"/>
+</svg>

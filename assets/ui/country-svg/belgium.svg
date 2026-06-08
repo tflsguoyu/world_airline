@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">S05-brussels-tintin-flag</title>
+  <desc id="desc">Simplified local flag artwork for Brussels Tintin collectible airline card UI.</desc>
+  <rect width="85" height="160" fill="#000"/>
+  <rect x="85" width="86" height="160" fill="#fae042"/>
+  <rect x="171" width="85" height="160" fill="#ed2939"/>
+</svg>

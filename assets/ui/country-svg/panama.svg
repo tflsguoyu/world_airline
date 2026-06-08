@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">E06-copa-airlines-flag</title>
+  <desc id="desc">Simplified local flag artwork for Copa Airlines collectible airline card UI.</desc>
+  <rect width="128" height="80" fill="#fff"/>
+  <rect x="128" width="128" height="80" fill="#d21034"/>
+  <rect y="80" width="128" height="80" fill="#005293"/>
+  <rect x="128" y="80" width="128" height="80" fill="#fff"/>
+  <path d="m64 26 7 20h21L75 58l7 20-18-12-18 12 7-20-17-12h21z" fill="#005293" transform="scale(.65) translate(32 20)"/>
+  <path d="m64 26 7 20h21L75 58l7 20-18-12-18 12 7-20-17-12h21z" fill="#d21034" transform="scale(.65) translate(228 144)"/>
+</svg>

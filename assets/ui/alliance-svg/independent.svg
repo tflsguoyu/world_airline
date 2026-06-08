@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Independent / no global alliance badge</title>
+  <desc id="desc">Original simplified SVG UI badge representing Independent / no global alliance.</desc>
+  <defs>
+    <linearGradient id="bg" x1="35" y1="18" x2="221" y2="238" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d4652"/>
+      <stop offset="1" stop-color="#05070a"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="76" cy="48" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#000000" flood-opacity=".25"/>
+    </filter>
+  </defs>
+  <rect x="14" y="14" width="228" height="228" rx="36" fill="url(#bg)" filter="url(#shadow)"/>
+  <rect x="14" y="14" width="228" height="228" rx="36" fill="url(#shine)"/>
+  <rect x="23" y="23" width="210" height="210" rx="29" fill="none" stroke="#c9d2dc" stroke-opacity=".34" stroke-width="2"/>
+  <g transform="translate(0 -3)">
+    <circle cx="128" cy="124" r="67" fill="none" stroke="#c9d2dc" stroke-width="6" stroke-opacity=".85"/>
+    <path d="M64 124 H192 M128 57 C106 82 96 104 96 124 C96 144 106 166 128 191 C150 166 160 144 160 124 C160 104 150 82 128 57 Z" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M82 86 C105 100 151 100 174 86 M82 162 C105 148 151 148 174 162" fill="none" stroke="#c9d2dc" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+    <path d="M183 68 L196 81 M196 68 L183 81" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <text x="128" y="204" text-anchor="middle" font-family="Avenir Next, Montserrat, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="0" fill="#ffffff">INDEPENDENT</text>
+  <text x="128" y="224" text-anchor="middle" font-family="Avenir Next, Montserrat, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0" fill="#c9d2dc" opacity=".88">NONE</text>
+</svg>

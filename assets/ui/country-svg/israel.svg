@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Israel flag">
+  <rect width="48" height="32" fill="#fff"/>
+  <rect y="4" width="48" height="4" fill="#0038b8"/>
+  <rect y="24" width="48" height="4" fill="#0038b8"/>
+  <path d="M24 10l5.2 9H18.8z" fill="none" stroke="#0038b8" stroke-width="1.4"/>
+  <path d="M24 22l-5.2-9h10.4z" fill="none" stroke="#0038b8" stroke-width="1.4"/>
+</svg>

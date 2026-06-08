@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">E07-tap-air-portugal-flag</title>
+  <desc id="desc">Simplified local flag artwork for TAP Air Portugal collectible airline card UI.</desc>
+  <rect width="102" height="160" fill="#006600"/>
+  <rect x="102" width="154" height="160" fill="#ff0000"/>
+  <circle cx="102" cy="80" r="24" fill="#ffcc00"/>
+  <circle cx="102" cy="80" r="14" fill="#fff"/>
+</svg>

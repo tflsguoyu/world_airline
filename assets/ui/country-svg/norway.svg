@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Norway flag">
+  <rect width="48" height="32" fill="#ba0c2f"/>
+  <path d="M0 12h48v8H0zM14 0h8v32h-8z" fill="#fff"/>
+  <path d="M0 14h48v4H0zM16 0h4v32h-4z" fill="#00205b"/>
+</svg>

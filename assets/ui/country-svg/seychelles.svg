@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Seychelles flag">
+  <rect width="48" height="32" fill="#fff"/>
+  <path d="M0 32 0 0 15 0z" fill="#003f87"/>
+  <path d="M0 32 15 0h13z" fill="#fcd856"/>
+  <path d="M0 32 28 0h10z" fill="#d62828"/>
+  <path d="M0 32 38 0h10v8z" fill="#fff"/>
+  <path d="M0 32 48 8v24z" fill="#007a3d"/>
+</svg>

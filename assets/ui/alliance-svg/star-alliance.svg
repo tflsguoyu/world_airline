@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Star Alliance badge</title>
+  <desc id="desc">Original simplified SVG UI badge representing Star Alliance.</desc>
+  <defs>
+    <linearGradient id="bg" x1="35" y1="18" x2="221" y2="238" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#101318"/>
+      <stop offset="1" stop-color="#05070a"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="76" cy="48" r="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#000000" flood-opacity=".25"/>
+    </filter>
+  </defs>
+  <rect x="14" y="14" width="228" height="228" rx="36" fill="url(#bg)" filter="url(#shadow)"/>
+  <rect x="14" y="14" width="228" height="228" rx="36" fill="url(#shine)"/>
+  <rect x="23" y="23" width="210" height="210" rx="29" fill="none" stroke="#dfe5ec" stroke-opacity=".34" stroke-width="2"/>
+  <g transform="translate(0 -3)">
+    <circle cx="128" cy="125" r="78" fill="none" stroke="#dfe5ec" stroke-width="4" stroke-opacity=".36"/>
+    <path d="M128 51 L139 104 L190 85 L150 120 L194 151 L140 138 L128 192 L116 138 L62 151 L106 120 L66 85 L117 104 Z" fill="#ffffff" transform="rotate(0 128 128)" opacity="1"/>
+  <path d="M128 51 L139 104 L190 85 L150 120 L194 151 L140 138 L128 192 L116 138 L62 151 L106 120 L66 85 L117 104 Z" fill="#ffffff" transform="rotate(72 128 128)" opacity=".24"/>
+  <path d="M128 51 L139 104 L190 85 L150 120 L194 151 L140 138 L128 192 L116 138 L62 151 L106 120 L66 85 L117 104 Z" fill="#ffffff" transform="rotate(144 128 128)" opacity=".24"/>
+  <path d="M128 51 L139 104 L190 85 L150 120 L194 151 L140 138 L128 192 L116 138 L62 151 L106 120 L66 85 L117 104 Z" fill="#ffffff" transform="rotate(216 128 128)" opacity=".24"/>
+  <path d="M128 51 L139 104 L190 85 L150 120 L194 151 L140 138 L128 192 L116 138 L62 151 L106 120 L66 85 L117 104 Z" fill="#ffffff" transform="rotate(288 128 128)" opacity=".24"/>
+    <circle cx="128" cy="125" r="17" fill="#101318" stroke="#ffffff" stroke-width="5"/>
+  </g>
+  <text x="128" y="204" text-anchor="middle" font-family="Avenir Next, Montserrat, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="0" fill="#ffffff">STAR ALLIANCE</text>
+  <text x="128" y="224" text-anchor="middle" font-family="Avenir Next, Montserrat, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="0" fill="#dfe5ec" opacity=".88">STAR</text>
+</svg>

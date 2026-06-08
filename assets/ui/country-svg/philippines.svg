@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">D12-philippine-airlines-flag</title>
+  <desc id="desc">Simplified local flag artwork for Philippine Airlines collectible airline card UI.</desc>
+  <rect width="256" height="80" fill="#0038a8"/>
+  <rect y="80" width="256" height="80" fill="#ce1126"/>
+  <path d="M0 0 126 80 0 160z" fill="#fff"/>
+  <circle cx="46" cy="80" r="15" fill="#fcd116"/>
+  <circle cx="18" cy="22" r="6" fill="#fcd116"/>
+  <circle cx="18" cy="138" r="6" fill="#fcd116"/>
+  <circle cx="104" cy="80" r="6" fill="#fcd116"/>
+</svg>

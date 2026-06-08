@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">D02-aeromexico-flag</title>
+  <desc id="desc">Simplified local flag artwork for Aeromexico collectible airline card UI.</desc>
+  <rect width="85" height="160" fill="#006847"/>
+  <rect x="85" width="86" height="160" fill="#fff"/>
+  <rect x="171" width="85" height="160" fill="#ce1126"/>
+  <circle cx="128" cy="80" r="18" fill="#8c6b2e"/>
+</svg>

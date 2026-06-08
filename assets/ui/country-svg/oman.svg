@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">D10-oman-air-flag</title>
+  <desc id="desc">Simplified local flag artwork for Oman Air collectible airline card UI.</desc>
+  <rect width="256" height="53" fill="#fff"/>
+  <rect y="53" width="256" height="54" fill="#db161b"/>
+  <rect y="107" width="256" height="53" fill="#008000"/>
+  <rect width="70" height="160" fill="#db161b"/>
+  <path d="M24 42h24M36 30v42" stroke="#fff" stroke-width="6"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">E11-egyptair-flag</title>
+  <desc id="desc">Simplified local flag artwork for Egyptair collectible airline card UI.</desc>
+  <rect width="256" height="53" fill="#ce1126"/>
+  <rect y="53" width="256" height="54" fill="#fff"/>
+  <rect y="107" width="256" height="53" fill="#000"/>
+  <circle cx="128" cy="80" r="14" fill="#c09300"/>
+</svg>

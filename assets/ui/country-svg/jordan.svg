@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">D09-royal-jordanian-flag</title>
+  <desc id="desc">Simplified local flag artwork for Royal Jordanian collectible airline card UI.</desc>
+  <rect width="256" height="53" fill="#000"/>
+  <rect y="53" width="256" height="54" fill="#fff"/>
+  <rect y="107" width="256" height="53" fill="#007a3d"/>
+  <path d="M0 0 112 80 0 160z" fill="#ce1126"/>
+  <path d="m38 68 4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1z" fill="#fff"/>
+</svg>

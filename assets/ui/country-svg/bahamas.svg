@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Bahamas flag">
+  <rect width="48" height="10.67" fill="#00abc9"/>
+  <rect y="10.67" width="48" height="10.66" fill="#f9d616"/>
+  <rect y="21.33" width="48" height="10.67" fill="#00abc9"/>
+  <path d="M0 0 22 16 0 32z" fill="#111"/>
+</svg>

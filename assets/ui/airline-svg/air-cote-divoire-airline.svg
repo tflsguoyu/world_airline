@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Air Côte d'Ivoire fallback tail logo</title>
+  <desc id="desc">Fallback SVG tail logo for Air Côte d'Ivoire; used when no downloaded Airhex tail logo is available.</desc>
+  <defs>
+    <clipPath id="tailClip"><path d="M58 32h72c18 0 34 10 42 26l58 132c5 11-3 24-15 24H94c-9 0-17-6-20-15L38 55c-3-12 6-23 20-23Z"/></clipPath>
+    <linearGradient id="base" x1="38" y1="30" x2="222" y2="218" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4aa456"/>
+      <stop offset="1" stop-color="#89a18f"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tailClip)">
+    <rect width="256" height="256" fill="url(#base)"/>
+    <path d="M42 205 218 44v46L92 210z" fill="#eef2f7" opacity=".88"/>
+    <path d="M78 50h118v32H108z" fill="#ffffff" opacity=".2"/>
+    <text x="136" y="157" text-anchor="middle" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#ffffff">CD</text>
+  </g>
+  <path d="M58 32h72c18 0 34 10 42 26l58 132c5 11-3 24-15 24H94c-9 0-17-6-20-15L38 55c-3-12 6-23 20-23Z" fill="none" stroke="#d8dde2" stroke-width="2"/>
+</svg>

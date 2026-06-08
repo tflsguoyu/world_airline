@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Malta flag">
+  <rect width="24" height="32" fill="#fff"/>
+  <rect x="24" width="24" height="32" fill="#cf142b"/>
+  <path d="M6 5h6v2h2v6h-2v2H6v-2H4V7h2z" fill="#b7b7b7" stroke="#555" stroke-width=".8"/>
+</svg>

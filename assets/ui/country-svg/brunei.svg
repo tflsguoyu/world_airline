@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" role="img" aria-label="Brunei flag">
+  <rect width="48" height="32" fill="#f7e017"/>
+  <path d="M0 19 48 3v5L0 24z" fill="#fff"/>
+  <path d="M0 24 48 8v5L0 29z" fill="#111"/>
+  <g transform="translate(24 16)" fill="#cf1126">
+    <path d="M-7 2h14v3H-7z"/>
+    <path d="M-1-7h2v13h-2z"/>
+    <path d="M-8-1c2.5-5 13.5-5 16 0-3-2-13-2-16 0z"/>
+    <path d="M-5 6h10v2H-5z"/>
+  </g>
+</svg>

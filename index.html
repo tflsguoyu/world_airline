@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Airlines Collection</title>
+  <meta name="description" content="A browsable collection of illustrated world airline trading cards, organized by airline, country, region, and airport.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101217;
+      --panel: #1a1e26;
+      --panel-2: #222733;
+      --ink: #f5f1e8;
+      --muted: #aeb7c7;
+      --line: #343b4a;
+      --raw: #d9a441;
+      --final: #60b7ca;
+      --ok: #84bd67;
+      --missing: #df7078;
+      --focus: #efd377;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 18, 23, 0.96);
+      backdrop-filter: blur(16px);
+    }
+
+    .topbar-inner {
+      padding: 16px 22px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.1;
+      font-weight: 740;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.raw {
+      background: var(--raw);
+    }
+
+    .dot.final {
+      background: var(--final);
+    }
+
+    .dot.ok {
+      background: var(--ok);
+    }
+
+    .dot.missing {
+      background: var(--missing);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto repeat(4, auto);
+      gap: 12px;
+      align-items: center;
+      padding: 0 22px 16px;
+    }
+
+    .search,
+    .select,
+    .range-wrap {
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search {
+      width: 100%;
+      padding: 0 12px;
+    }
+
+    .select {
+      padding: 0 34px 0 12px;
+    }
+
+    #seriesFilter {
+      width: 122px;
+    }
+
+    #countryFilter {
+      width: 176px;
+      max-width: 176px;
+    }
+
+    #regionFilter {
+      width: 156px;
+    }
+
+    .search:focus,
+    .select:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(239, 211, 119, 0.14);
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .range-wrap input {
+      width: 120px;
+      accent-color: var(--focus);
+    }
+
+    .view-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 38px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--panel);
+    }
+
+    .view-toggle button {
+      min-width: 70px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .view-toggle button:last-child {
+      border-right: 0;
+    }
+
+    .view-toggle button.active {
+      background: var(--panel-2);
+      color: var(--ink);
+    }
+
+    .content {
+      padding: 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+
+    .title {
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 720;
+      line-height: 1.25;
+    }
+
+    .title span {
+      display: block;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 520;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .image-slot {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 88 / 63;
+      background: #090b10;
+    }
+
+    .image-slot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-slot img {
+      cursor: zoom-in;
+    }
+
+    .empty {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 18px;
+      color: var(--missing);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-state {
+      display: none;
+      min-height: 220px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--panel);
+    }
+
+    .empty-state.show {
+      display: grid;
+    }
+
+    .map-view {
+      display: none;
+    }
+
+    .map-view.active {
+      display: block;
+    }
+
+    .map-shell {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0b0f15;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.25);
+    }
+
+    .world-map {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2058 / 1036;
+      object-fit: contain;
+      opacity: 0.82;
+      filter: saturate(0.7) brightness(0.72) contrast(0.95);
+    }
+
+    .marker-layer,
+    .map-popup-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .map-popup-layer {
+      pointer-events: none;
+    }
+
+    .map-marker {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(8, 11, 16, 0.9);
+      border-radius: 50%;
+      background: var(--final);
+      box-shadow: 0 0 0 2px rgba(96, 183, 202, 0.26), 0 8px 18px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+    }
+
+    .map-marker:hover,
+    .map-marker.active {
+      z-index: 5;
+      background: var(--focus);
+      box-shadow: 0 0 0 4px rgba(239, 211, 119, 0.2), 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .map-marker.hidden {
+      display: none;
+    }
+
+    .map-popup {
+      position: absolute;
+      z-index: 10;
+      display: none;
+      width: min(300px, 34vw);
+      min-width: 230px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(26, 30, 38, 0.98);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+    }
+
+    .map-popup.open {
+      display: block;
+    }
+
+    .map-popup img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 88 / 63;
+      object-fit: cover;
+    }
+
+    .map-popup-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .map-popup-title button {
+      width: 24px;
+      height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--panel-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background: rgba(0, 0, 0, 0.84);
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(94vw, 1500px);
+      max-height: 88vh;
+      border-radius: 8px;
+      box-shadow: 0 24px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    .lightbox button {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .load-error {
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      border: 1px solid rgba(223, 112, 120, 0.55);
+      border-radius: 8px;
+      color: #ffd6da;
+      background: rgba(223, 112, 120, 0.12);
+    }
+
+    @media (max-width: 920px) {
+      .topbar-inner,
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      #seriesFilter,
+      #countryFilter,
+      #regionFilter {
+        width: 100%;
+        max-width: none;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .topbar-inner,
+      .controls,
+      .content {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <h1>World Airlines Collection</h1>
+      </div>
+      <div class="controls">
+        <input class="search" id="search" type="search" placeholder="Search airline, country, airport, or ID">
+        <div class="view-toggle" aria-label="View mode">
+          <button class="active" type="button" data-view="list">List</button>
+          <button type="button" data-view="map">Map</button>
+        </div>
+        <select class="select" id="seriesFilter">
+          <option value="all">All series</option>
+        </select>
+        <select class="select" id="countryFilter">
+          <option value="all">All countries</option>
+        </select>
+        <select class="select" id="regionFilter">
+          <option value="all">All regions</option>
+        </select>
+        <label class="range-wrap">
+          Columns
+          <input id="columns" type="range" min="1" max="4" value="4">
+        </label>
+      </div>
+    </header>
+
+    <section class="content">
+      <div id="loadError"></div>
+      <div class="grid" id="grid" style="--cols: 4"></div>
+      <div class="map-view" id="mapView">
+        <div class="map-shell" id="mapShell">
+          <img class="world-map" src="assets/maps/world-map-equirectangular.jpg" alt="Equirectangular world map">
+          <div class="marker-layer" id="markerLayer"></div>
+          <div class="map-popup-layer">
+            <div class="map-popup" id="mapPopup" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="empty-state" id="emptyState">No matching cards</div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button id="closeLightbox" aria-label="Close">x</button>
+    <img id="lightboxImage" alt="">
+  </div>
+
+  <script>
+    const CONFIG = {
+      manifest: "assets/site-manifest.json",
+      finalDir: "assets/card-front-final",
+      finalThumbDir: "assets/card-thumbnails/final"
+    };
+
+    const elements = {
+      grid: document.getElementById("grid"),
+      mapView: document.getElementById("mapView"),
+      markerLayer: document.getElementById("markerLayer"),
+      mapPopup: document.getElementById("mapPopup"),
+      search: document.getElementById("search"),
+      viewButtons: document.querySelectorAll("[data-view]"),
+      seriesFilter: document.getElementById("seriesFilter"),
+      countryFilter: document.getElementById("countryFilter"),
+      regionFilter: document.getElementById("regionFilter"),
+      columns: document.getElementById("columns"),
+      emptyState: document.getElementById("emptyState"),
+      loadError: document.getElementById("loadError"),
+      lightbox: document.getElementById("lightbox"),
+      lightboxImage: document.getElementById("lightboxImage"),
+      closeLightbox: document.getElementById("closeLightbox")
+    };
+
+    const CARD_META = {"A01":{"airline":"United Airlines","country":"United States"},"A02":{"airline":"Delta Air Lines","country":"United States"},"A03":{"airline":"American Airlines","country":"United States"},"A04":{"airline":"Southwest Airlines","country":"United States"},"A05":{"airline":"Alaska Airlines","country":"United States"},"A06":{"airline":"Hawaiian Airlines","country":"United States"},"A07":{"airline":"Emirates","country":"United Arab Emirates"},"A08":{"airline":"Qatar Airways","country":"Qatar"},"A09":{"airline":"Singapore Airlines","country":"Singapore"},"A10":{"airline":"All Nippon Airways","country":"Japan"},"A11":{"airline":"British Airways","country":"United Kingdom"},"A12":{"airline":"Lufthansa","country":"Germany"},"B01":{"airline":"Air France","country":"France"},"B02":{"airline":"KLM Royal Dutch Airlines","country":"Netherlands"},"B03":{"airline":"Turkish Airlines","country":"Turkey"},"B04":{"airline":"Air Canada","country":"Canada"},"B05":{"airline":"Cathay Pacific","country":"Hong Kong"},"B06":{"airline":"EVA Air","country":"Taiwan"},"B07":{"airline":"China Eastern Airlines","country":"China"},"B08":{"airline":"Japan Airlines","country":"Japan"},"B09":{"airline":"Korean Air","country":"South Korea"},"B10":{"airline":"Qantas","country":"Australia"},"B11":{"airline":"Air New Zealand","country":"New Zealand"},"B12":{"airline":"Etihad Airways","country":"United Arab Emirates"},"C01":{"airline":"Air China","country":"China"},"C02":{"airline":"China Southern Airlines","country":"China"},"C03":{"airline":"Hainan Airlines","country":"China"},"C04":{"airline":"China Airlines","country":"Taiwan"},"C05":{"airline":"Thai Airways","country":"Thailand"},"C06":{"airline":"Vietnam Airlines","country":"Vietnam"},"C07":{"airline":"Malaysia Airlines","country":"Malaysia"},"C08":{"airline":"Garuda Indonesia","country":"Indonesia"},"C09":{"airline":"Royal Brunei Airlines","country":"Brunei"},"C10":{"airline":"Iberia","country":"Spain"},"C11":{"airline":"SWISS","country":"Switzerland"},"C12":{"airline":"Finnair","country":"Finland"},"D01":{"airline":"Virgin Atlantic","country":"United Kingdom"},"D02":{"airline":"Aeroméxico","country":"Mexico"},"D03":{"airline":"LATAM Airlines","country":"Chile"},"D04":{"airline":"SAS Scandinavian Airlines","country":"Denmark"},"D05":{"airline":"Saudia","country":"Saudi Arabia"},"D06":{"airline":"Air India","country":"India"},"D07":{"airline":"LOT Polish Airlines","country":"Poland"},"D08":{"airline":"Austrian Airlines","country":"Austria"},"D09":{"airline":"Royal Jordanian","country":"Jordan"},"D10":{"airline":"Oman Air","country":"Oman"},"D11":{"airline":"XiamenAir","country":"China"},"D12":{"airline":"Philippine Airlines","country":"Philippines"},"E01":{"airline":"IndiGo","country":"India"},"E02":{"airline":"Ryanair","country":"Ireland"},"E03":{"airline":"easyJet","country":"United Kingdom"},"E04":{"airline":"STARLUX Airlines","country":"Taiwan"},"E05":{"airline":"Avianca","country":"Colombia"},"E06":{"airline":"Copa Airlines","country":"Panama"},"E07":{"airline":"TAP Air Portugal","country":"Portugal"},"E08":{"airline":"AirAsia","country":"Malaysia"},"E09":{"airline":"JetBlue","country":"United States"},"E10":{"airline":"Azul Brazilian Airlines","country":"Brazil"},"E11":{"airline":"Egyptair","country":"Egypt"},"E12":{"airline":"Asiana Airlines","country":"South Korea"},"F01":{"airline":"Frontier Airlines","country":"United States"},"F02":{"airline":"Virgin Australia","country":"Australia"},"F03":{"airline":"Shenzhen Airlines","country":"China"},"F04":{"airline":"Sichuan Airlines","country":"China"},"F05":{"airline":"Juneyao Airlines","country":"China"},"F06":{"airline":"Spring Airlines","country":"China"},"F07":{"airline":"Hong Kong Airlines","country":"Hong Kong"},"F08":{"airline":"Jetstar","country":"Australia"},"F09":{"airline":"Scoot","country":"Singapore"},"F10":{"airline":"WestJet","country":"Canada"},"F11":{"airline":"TUI Airways","country":"United Kingdom"},"F12":{"airline":"Spirit Airlines","country":"United States"},"G01":{"airline":"ITA Airways","country":"Italy"},"G02":{"airline":"Aer Lingus","country":"Ireland"},"G03":{"airline":"Norwegian","country":"Norway"},"G04":{"airline":"Wizz Air","country":"Hungary"},"G05":{"airline":"Croatia Airlines","country":"Croatia"},"G06":{"airline":"Aegean Airlines","country":"Greece"},"G07":{"airline":"Aeroflot","country":"Russia"},"G08":{"airline":"Air Astana","country":"Kazakhstan"},"G09":{"airline":"Uzbekistan Airways","country":"Uzbekistan"},"G10":{"airline":"Azerbaijan Airlines","country":"Azerbaijan"},"G11":{"airline":"Gulf Air","country":"Bahrain"},"G12":{"airline":"EL AL","country":"Israel"},"H01":{"airline":"Air Tahiti Nui","country":"French Polynesia"},"H02":{"airline":"Fiji Airways","country":"Fiji"},"H03":{"airline":"Air Mauritius","country":"Mauritius"},"H04":{"airline":"Air Seychelles","country":"Seychelles"},"H05":{"airline":"Caribbean Airlines","country":"Trinidad and Tobago"},"H06":{"airline":"Bahamasair","country":"Bahamas"},"H07":{"airline":"Cayman Airways","country":"Cayman Islands"},"H08":{"airline":"Maldivian","country":"Maldives"},"H09":{"airline":"SriLankan Airlines","country":"Sri Lanka"},"H10":{"airline":"Air Malta","country":"Malta"},"H11":{"airline":"Cyprus Airways","country":"Cyprus"},"H12":{"airline":"Corsair","country":"France"},"I01":{"airline":"Pakistan International Airlines","country":"Pakistan"},"I02":{"airline":"Biman Bangladesh Airlines","country":"Bangladesh"},"I03":{"airline":"MIAT Mongolian Airlines","country":"Mongolia"},"I04":{"airline":"Buddha Air","country":"Nepal"},"I05":{"airline":"Drukair","country":"Bhutan"},"I06":{"airline":"Air Cambodia","country":"Cambodia"},"I07":{"airline":"Lao Airlines","country":"Laos"},"I08":{"airline":"Myanmar Airways International","country":"Myanmar"},"I09":{"airline":"Avia Traffic Company","country":"Kyrgyzstan"},"I10":{"airline":"Somon Air","country":"Tajikistan"},"I11":{"airline":"Turkmenistan Airlines","country":"Turkmenistan"},"I12":{"airline":"Air Koryo","country":"North Korea"},"J01":{"airline":"Mahan Air","country":"Iran"},"J02":{"airline":"Iraqi Airways","country":"Iraq"},"J03":{"airline":"Kuwait Airways","country":"Kuwait"},"J04":{"airline":"Middle East Airlines","country":"Lebanon"},"J05":{"airline":"FlyOne Armenia","country":"Armenia"},"J06":{"airline":"Georgian Airways","country":"Georgia"},"J07":{"airline":"Kam Air","country":"Afghanistan"},"J08":{"airline":"Yemenia","country":"Yemen"},"J09":{"airline":"Syrian Air","country":"Syria"},"J10":{"airline":"Pegasus Airlines","country":"Turkey"},"J11":{"airline":"Arkia","country":"Israel"},"J12":{"airline":"flynas","country":"Saudi Arabia"},"K01":{"airline":"Brussels Airlines","country":"Belgium"},"K02":{"airline":"Luxair","country":"Luxembourg"},"K03":{"airline":"TAROM","country":"Romania"},"K04":{"airline":"Bulgaria Air","country":"Bulgaria"},"K05":{"airline":"Air Serbia","country":"Serbia"},"K06":{"airline":"Air Albania","country":"Albania"},"K07":{"airline":"Smartwings","country":"Czechia"},"K08":{"airline":"Icelandair","country":"Iceland"},"K09":{"airline":"airBaltic","country":"Latvia"},"K10":{"airline":"Belavia","country":"Belarus"},"K11":{"airline":"HiSky","country":"Moldova"},"K12":{"airline":"SkyUp Airlines","country":"Ukraine"},"L01":{"airline":"Aerolíneas Argentinas","country":"Argentina"},"L02":{"airline":"Boliviana de Aviación","country":"Bolivia"},"L03":{"airline":"JetSMART Peru","country":"Peru"},"L04":{"airline":"Surinam Airways","country":"Suriname"},"L05":{"airline":"Conviasa","country":"Venezuela"},"L06":{"airline":"Arajet","country":"Dominican Republic"},"L07":{"airline":"interCaribbean Airways","country":"Turks and Caicos Islands"},"L08":{"airline":"Liat Air","country":"Antigua and Barbuda"},"L09":{"airline":"SKY Airline Chile","country":"Chile"},"L10":{"airline":"Porter Airlines","country":"Canada"},"L11":{"airline":"Breeze Airways","country":"United States"},"L12":{"airline":"Volaris","country":"Mexico"},"M01":{"airline":"Ethiopian Airlines","country":"Ethiopia"},"M02":{"airline":"Kenya Airways","country":"Kenya"},"M03":{"airline":"South African Airways","country":"South Africa"},"M04":{"airline":"Royal Air Maroc","country":"Morocco"},"M05":{"airline":"Air Algérie","country":"Algeria"},"M06":{"airline":"Tunisair","country":"Tunisia"},"M07":{"airline":"Air Tanzania","country":"Tanzania"},"M08":{"airline":"Air Peace","country":"Nigeria"},"M09":{"airline":"Africa World Airlines","country":"Ghana"},"M10":{"airline":"Air Senegal","country":"Senegal"},"M11":{"airline":"RwandAir","country":"Rwanda"},"M12":{"airline":"TAAG Angola Airlines","country":"Angola"},"N01":{"airline":"Uganda Airlines","country":"Uganda"},"N02":{"airline":"Camair-Co","country":"Cameroon"},"N03":{"airline":"Air Côte d'Ivoire","country":"Cote d'Ivoire"},"N04":{"airline":"FlyNamibia","country":"Namibia"},"N05":{"airline":"Air Zimbabwe","country":"Zimbabwe"},"N06":{"airline":"LAM Mozambique Airlines","country":"Mozambique"},"N07":{"airline":"Air Botswana","country":"Botswana"},"N08":{"airline":"Madagascar Airlines","country":"Madagascar"},"N09":{"airline":"Cabo Verde Airlines","country":"Cape Verde"},"N10":{"airline":"Mauritania Airlines","country":"Mauritania"},"N11":{"airline":"ASKY Airlines","country":"Togo"},"N12":{"airline":"Ceiba Intercontinental","country":"Equatorial Guinea"},"S01":{"airline":"All Nippon Airways","country":"Japan"},"S02":{"airline":"EVA Air","country":"Taiwan"},"S03":{"airline":"WestJet","country":"Canada"},"S04":{"airline":"Alaska Airlines","country":"United States"},"S05":{"airline":"Brussels Airlines","country":"Belgium"},"S06":{"airline":"Air New Zealand","country":"New Zealand"},"S07":{"airline":"JetBlue","country":"United States"},"S08":{"airline":"China Airlines","country":"Taiwan"},"S09":{"airline":"Scoot","country":"Singapore"},"S10":{"airline":"Japan Airlines","country":"Japan"},"S11":{"airline":"Finnair","country":"Finland"},"S12":{"airline":"Qantas","country":"Australia"},"T01":{"airline":"Brussels Airlines","country":"Belgium"},"T02":{"airline":"Brussels Airlines","country":"Belgium"},"T03":{"airline":"Etihad Airways","country":"United Arab Emirates"},"T04":{"airline":"Qatar Airways","country":"Qatar"},"T05":{"airline":"Emirates","country":"United Arab Emirates"},"T06":{"airline":"All Nippon Airways","country":"Japan"},"T07":{"airline":"EVA Air","country":"Taiwan"},"T08":{"airline":"T'way Air","country":"South Korea"},"T09":{"airline":"Skymark Airlines","country":"Japan"},"T10":{"airline":"AIRDO","country":"Japan"},"T11":{"airline":"Alaska Airlines","country":"United States"},"T12":{"airline":"China Eastern Airlines","country":"China"}};
+
+    const AIRPORT_META = {"A01":{"code":"ORD","airport":"CHICAGO O'HARE INTERNATIONAL AIRPORT","city":"Chicago","lat":41.9786,"lon":-87.9048},"A02":{"code":"ATL","airport":"HARTSFIELD-JACKSON ATLANTA INTERNATIONAL AIRPORT","city":"Atlanta","lat":33.6367,"lon":-84.428101},"A03":{"code":"DFW","airport":"DALLAS FORT WORTH INTERNATIONAL AIRPORT","city":"Dallas-Fort Worth","lat":32.896801,"lon":-97.038002},"A04":{"code":"DAL","airport":"DALLAS LOVE FIELD","city":"Dallas","lat":32.844776,"lon":-96.847653},"A05":{"code":"SEA","airport":"SEATTLE-TACOMA INTERNATIONAL AIRPORT","city":"Seattle","lat":47.447943,"lon":-122.310276},"A06":{"code":"HNL","airport":"DANIEL K. INOUYE INTERNATIONAL AIRPORT","city":"Honolulu, Oahu","lat":21.318387,"lon":-157.92567},"A07":{"code":"DXB","airport":"DUBAI INTERNATIONAL AIRPORT","city":"Dubai","lat":25.24979,"lon":55.370992},"A08":{"code":"DOH","airport":"HAMAD INTERNATIONAL AIRPORT","city":"Doha","lat":25.273056,"lon":51.608056},"A09":{"code":"SIN","airport":"SINGAPORE CHANGI AIRPORT","city":"Singapore","lat":1.35019,"lon":103.994003},"A10":{"code":"HND","airport":"TOKYO HANEDA AIRPORT","city":"Tokyo","lat":35.549678,"lon":139.786958},"A11":{"code":"LHR","airport":"LONDON HEATHROW AIRPORT","city":"London","lat":51.470748,"lon":-0.459909},"A12":{"code":"FRA","airport":"FRANKFURT AIRPORT","city":"Frankfurt am Main","lat":50.026706,"lon":8.55835},"B01":{"code":"CDG","airport":"PARIS CHARLES DE GAULLE AIRPORT","city":"Paris (Roissy-en-France, Val-d'Oise)","lat":49.00896,"lon":2.554117},"B02":{"code":"AMS","airport":"AMSTERDAM SCHIPHOL AIRPORT","city":"Amsterdam","lat":52.308601,"lon":4.76389},"B03":{"code":"IST","airport":"ISTANBUL AIRPORT","city":"Istanbul","lat":41.274874,"lon":28.732136},"B04":{"code":"YYZ","airport":"TORONTO PEARSON INTERNATIONAL AIRPORT","city":"Toronto","lat":43.675935,"lon":-79.629421},"B05":{"code":"HKG","airport":"HONG KONG INTERNATIONAL AIRPORT","city":"Hong Kong","lat":22.31184,"lon":113.914862},"B06":{"code":"TPE","airport":"TAIWAN TAOYUAN INTERNATIONAL AIRPORT","city":"Taoyuan","lat":25.0777,"lon":121.233002},"B07":{"code":"PVG","airport":"SHANGHAI PUDONG INTERNATIONAL AIRPORT","city":"Shanghai (Pudong)","lat":31.1434,"lon":121.805},"B08":{"code":"HND","airport":"TOKYO HANEDA AIRPORT","city":"Tokyo","lat":35.549678,"lon":139.786958},"B09":{"code":"ICN","airport":"SEOUL INCHEON INTERNATIONAL AIRPORT","city":"Seoul","lat":37.469101,"lon":126.450996},"B10":{"code":"SYD","airport":"SYDNEY KINGSFORD SMITH AIRPORT","city":"Sydney (Mascot)","lat":-33.946098,"lon":151.177002},"B11":{"code":"AKL","airport":"AUCKLAND AIRPORT","city":"Auckland","lat":-37.01199,"lon":174.786331},"B12":{"code":"AUH","airport":"ZAYED INTERNATIONAL AIRPORT","city":"Abu Dhabi","lat":24.440966,"lon":54.649237},"C01":{"code":"PEK","airport":"BEIJING CAPITAL INTERNATIONAL AIRPORT","city":"Beijing","lat":40.077349,"lon":116.596702},"C02":{"code":"CAN","airport":"GUANGZHOU BAIYUN INTERNATIONAL AIRPORT","city":"Guangzhou (Huadu)","lat":23.392401,"lon":113.299004},"C03":{"code":"HAK","airport":"HAIKOU MEILAN INTERNATIONAL AIRPORT","city":"Haikou (Meilan)","lat":19.9349,"lon":110.459},"C04":{"code":"TPE","airport":"TAIWAN TAOYUAN INTERNATIONAL AIRPORT","city":"Taoyuan","lat":25.0777,"lon":121.233002},"C05":{"code":"BKK","airport":"BANGKOK SUVARNABHUMI AIRPORT","city":"Bangkok","lat":13.6811,"lon":100.747002},"C06":{"code":"HAN","airport":"HANOI NOI BAI INTERNATIONAL AIRPORT","city":"Hanoi (Soc Son)","lat":21.221201,"lon":105.806999},"C07":{"code":"KUL","airport":"KUALA LUMPUR INTERNATIONAL AIRPORT","city":"Sepang","lat":2.74558,"lon":101.709999},"C08":{"code":"CGK","airport":"JAKARTA SOEKARNO-HATTA INTERNATIONAL AIRPORT","city":"Jakarta","lat":-6.12557,"lon":106.655998},"C09":{"code":"BWN","airport":"BRUNEI INTERNATIONAL AIRPORT","city":"Bandar Seri Begawan","lat":4.9442,"lon":114.928001},"C10":{"code":"MAD","airport":"MADRID BARAJAS AIRPORT","city":"Madrid","lat":40.493407,"lon":-3.572249},"C11":{"code":"ZRH","airport":"ZURICH AIRPORT","city":"Zurich","lat":47.458056,"lon":8.548056},"C12":{"code":"HEL","airport":"HELSINKI AIRPORT","city":"Helsinki (Vantaa)","lat":60.318363,"lon":24.963341},"D01":{"code":"LHR","airport":"LONDON HEATHROW AIRPORT","city":"London","lat":51.470748,"lon":-0.459909},"D02":{"code":"MEX","airport":"MEXICO CITY INTERNATIONAL AIRPORT","city":"Mexico City","lat":19.435822,"lon":-99.07033},"D03":{"code":"SCL","airport":"ARTURO MERINO BENITEZ INTERNATIONAL AIRPORT","city":"Santiago","lat":-33.393002,"lon":-70.785797},"D04":{"code":"CPH","airport":"COPENHAGEN AIRPORT","city":"Copenhagen","lat":55.617901,"lon":12.656},"D05":{"code":"JED","airport":"KING ABDULAZIZ INTERNATIONAL AIRPORT","city":"Jeddah","lat":21.680241,"lon":39.157436},"D06":{"code":"DEL","airport":"INDIRA GANDHI INTERNATIONAL AIRPORT","city":"New Delhi","lat":28.55563,"lon":77.09519},"D07":{"code":"WAW","airport":"WARSAW CHOPIN AIRPORT","city":"Warsaw","lat":52.165699,"lon":20.9671},"D08":{"code":"VIE","airport":"VIENNA INTERNATIONAL AIRPORT","city":"Vienna","lat":48.110298,"lon":16.5697},"D09":{"code":"AMM","airport":"QUEEN ALIA INTERNATIONAL AIRPORT","city":"Amman","lat":31.722601,"lon":35.993198},"D10":{"code":"MCT","airport":"MUSCAT INTERNATIONAL AIRPORT","city":"Muscat/Seeb","lat":23.600218,"lon":58.285268},"D11":{"code":"XMN","airport":"XIAMEN GAOQI INTERNATIONAL AIRPORT","city":"Xiamen","lat":24.543889,"lon":118.127454},"D12":{"code":"MNL","airport":"NINOY AQUINO INTERNATIONAL AIRPORT","city":"Manila (Pasay)","lat":14.5086,"lon":121.019997},"E01":{"code":"DEL","airport":"INDIRA GANDHI INTERNATIONAL AIRPORT","city":"New Delhi","lat":28.55563,"lon":77.09519},"E02":{"code":"DUB","airport":"DUBLIN AIRPORT","city":"Dublin","lat":53.428713,"lon":-6.262121},"E03":{"code":"LGW","airport":"LONDON GATWICK AIRPORT","city":"London","lat":51.148744,"lon":-0.185739},"E04":{"code":"TPE","airport":"TAIWAN TAOYUAN INTERNATIONAL AIRPORT","city":"Taoyuan","lat":25.0777,"lon":121.233002},"E05":{"code":"BOG","airport":"EL DORADO INTERNATIONAL AIRPORT","city":"Bogota","lat":4.70159,"lon":-74.1469},"E06":{"code":"PTY","airport":"TOCUMEN INTERNATIONAL AIRPORT","city":"Tocumen","lat":9.07136,"lon":-79.383499},"E07":{"code":"LIS","airport":"LISBON AIRPORT","city":"Lisbon","lat":38.7813,"lon":-9.13592},"E08":{"code":"KUL","airport":"KUALA LUMPUR INTERNATIONAL AIRPORT","city":"Sepang","lat":2.74558,"lon":101.709999},"E09":{"code":"JFK","airport":"JOHN F. KENNEDY INTERNATIONAL AIRPORT","city":"New York","lat":40.639447,"lon":-73.779317},"E10":{"code":"VCP","airport":"VIRACOPOS INTERNATIONAL AIRPORT","city":"Campinas","lat":-23.007404,"lon":-47.134502},"E11":{"code":"CAI","airport":"CAIRO INTERNATIONAL AIRPORT","city":"Cairo","lat":30.111534,"lon":31.396694},"E12":{"code":"ICN","airport":"SEOUL INCHEON INTERNATIONAL AIRPORT","city":"Seoul","lat":37.469101,"lon":126.450996},"F01":{"code":"DEN","airport":"DENVER INTERNATIONAL AIRPORT","city":"Denver","lat":39.860027,"lon":-104.673792},"F02":{"code":"MEL","airport":"MELBOURNE AIRPORT","city":"Melbourne","lat":-37.670732,"lon":144.837898},"F03":{"code":"SZX","airport":"SHENZHEN BAO'AN INTERNATIONAL AIRPORT","city":"Shenzhen","lat":22.639474,"lon":113.803262},"F04":{"code":"TFU","airport":"CHENGDU TIANFU INTERNATIONAL AIRPORT","city":"Chengdu (Jianyang)","lat":30.31252,"lon":104.441284},"F05":{"code":"PVG","airport":"SHANGHAI PUDONG INTERNATIONAL AIRPORT","city":"Shanghai (Pudong)","lat":31.1434,"lon":121.805},"F06":{"code":"PVG","airport":"SHANGHAI PUDONG INTERNATIONAL AIRPORT","city":"Shanghai (Pudong)","lat":31.1434,"lon":121.805},"F07":{"code":"HKG","airport":"HONG KONG INTERNATIONAL AIRPORT","city":"Hong Kong","lat":22.31184,"lon":113.914862},"F08":{"code":"MEL","airport":"MELBOURNE AIRPORT","city":"Melbourne","lat":-37.670732,"lon":144.837898},"F09":{"code":"SIN","airport":"SINGAPORE CHANGI AIRPORT","city":"Singapore","lat":1.35019,"lon":103.994003},"F10":{"code":"YYC","airport":"CALGARY INTERNATIONAL AIRPORT","city":"Calgary","lat":51.118822,"lon":-114.009933},"F11":{"code":"MAN","airport":"MANCHESTER AIRPORT","city":"Manchester, Greater Manchester","lat":53.349375,"lon":-2.279521},"F12":{"code":"FLL","airport":"FORT LAUDERDALE-HOLLYWOOD INTERNATIONAL AIRPORT","city":"Fort Lauderdale","lat":26.072599,"lon":-80.152702},"G01":{"code":"FCO","airport":"ROME FIUMICINO AIRPORT","city":"Rome","lat":41.804532,"lon":12.251998},"G02":{"code":"DUB","airport":"DUBLIN AIRPORT","city":"Dublin","lat":53.428713,"lon":-6.262121},"G03":{"code":"OSL","airport":"OSLO GARDERMOEN AIRPORT","city":"Oslo (Gardermoen)","lat":60.193901,"lon":11.1004},"G04":{"code":"BUD","airport":"BUDAPEST FERENC LISZT INTERNATIONAL AIRPORT","city":"Budapest","lat":47.43018,"lon":19.262393},"G05":{"code":"ZAG","airport":"ZAGREB FRANJO TUDMAN AIRPORT","city":"Velika Gorica","lat":45.742901,"lon":16.0688},"G06":{"code":"ATH","airport":"ATHENS INTERNATIONAL AIRPORT","city":"Spata-Artemida","lat":37.936401,"lon":23.9445},"G07":{"code":"SVO","airport":"MOSCOW SHEREMETYEVO INTERNATIONAL AIRPORT","city":"Moscow","lat":55.976858,"lon":37.41121},"G08":{"code":"ALA","airport":"ALMATY INTERNATIONAL AIRPORT","city":"Almaty","lat":43.354267,"lon":77.042828},"G09":{"code":"TAS","airport":"TASHKENT INTERNATIONAL AIRPORT","city":"Tashkent","lat":41.2579,"lon":69.281197},"G10":{"code":"GYD","airport":"HEYDAR ALIYEV INTERNATIONAL AIRPORT","city":"Baku","lat":40.47278,"lon":50.050931},"G11":{"code":"BAH","airport":"BAHRAIN INTERNATIONAL AIRPORT","city":"Manama","lat":26.267295,"lon":50.63764},"G12":{"code":"TLV","airport":"BEN GURION AIRPORT","city":"Tel Aviv","lat":32.011398,"lon":34.8867},"H01":{"code":"PPT","airport":"FA'A'A INTERNATIONAL AIRPORT","city":"Papeete","lat":-17.553472,"lon":-149.606936},"H02":{"code":"NAN","airport":"NADI INTERNATIONAL AIRPORT","city":"Nadi","lat":-17.761822,"lon":177.437843},"H03":{"code":"MRU","airport":"SIR SEEWOOSAGUR RAMGOOLAM INTERNATIONAL AIRPORT","city":"Plaine Magnien","lat":-20.430201,"lon":57.683601},"H04":{"code":"SEZ","airport":"SEYCHELLES INTERNATIONAL AIRPORT","city":"Victoria","lat":-4.67434,"lon":55.521801},"H05":{"code":"POS","airport":"PIARCO INTERNATIONAL AIRPORT","city":"Port of Spain","lat":10.59535,"lon":-61.337568},"H06":{"code":"NAS","airport":"LYNDEN PINDLING INTERNATIONAL AIRPORT","city":"Nassau","lat":25.039,"lon":-77.466202},"H07":{"code":"GCM","airport":"OWEN ROBERTS INTERNATIONAL AIRPORT","city":"George Town","lat":19.292801,"lon":-81.357697},"H08":{"code":"MLE","airport":"VELANA INTERNATIONAL AIRPORT","city":"Malé","lat":4.19183,"lon":73.529099},"H09":{"code":"CMB","airport":"BANDARANAIKE INTERNATIONAL AIRPORT","city":"Colombo","lat":7.18076,"lon":79.884102},"H10":{"code":"MLA","airport":"MALTA INTERNATIONAL AIRPORT","city":"Valletta","lat":35.845932,"lon":14.491546},"H11":{"code":"LCA","airport":"LARNACA INTERNATIONAL AIRPORT","city":"Larnaca","lat":34.875099,"lon":33.624901},"H12":{"code":"ORY","airport":"PARIS ORLY AIRPORT","city":"Paris (Orly, Val-de-Marne)","lat":48.729499,"lon":2.358963},"I01":{"code":"ISB","airport":"ISLAMABAD INTERNATIONAL AIRPORT","city":"Attock","lat":33.549,"lon":72.82566},"I02":{"code":"DAC","airport":"HAZRAT SHAHJALAL INTERNATIONAL AIRPORT","city":"Dhaka","lat":23.843347,"lon":90.397783},"I03":{"code":"UBN","airport":"CHINGGIS KHAAN INTERNATIONAL AIRPORT","city":"Ulaanbaatar (Sergelen)","lat":47.646916,"lon":106.819833},"I04":{"code":"KTM","airport":"TRIBHUVAN INTERNATIONAL AIRPORT","city":"Kathmandu","lat":27.6966,"lon":85.3591},"I05":{"code":"PBH","airport":"PARO INTERNATIONAL AIRPORT","city":"Paro","lat":27.4032,"lon":89.424599},"I06":{"code":"KTI","airport":"TECHO INTERNATIONAL AIRPORT","city":"Phnom Penh (Boeng Khyang)","lat":11.359987,"lon":104.921272},"I07":{"code":"VTE","airport":"WATTAY INTERNATIONAL AIRPORT","city":"Vientiane","lat":17.985052,"lon":102.566692},"I08":{"code":"RGN","airport":"YANGON INTERNATIONAL AIRPORT","city":"Yangon","lat":16.907301,"lon":96.133202},"I09":{"code":"FRU","airport":"MANAS INTERNATIONAL AIRPORT","city":"Bishkek","lat":43.0613,"lon":74.4776},"I10":{"code":"DYU","airport":"DUSHANBE INTERNATIONAL AIRPORT","city":"Dushanbe","lat":38.543746,"lon":68.822977},"I11":{"code":"ASB","airport":"ASHGABAT INTERNATIONAL AIRPORT","city":"Ashgabat","lat":37.986801,"lon":58.361},"I12":{"code":"FNJ","airport":"PYONGYANG SUNAN INTERNATIONAL AIRPORT","city":"Pyongyang","lat":39.224098,"lon":125.669998},"J01":{"code":"IKA","airport":"TEHRAN IMAM KHOMEINI INTERNATIONAL AIRPORT","city":"Tehran","lat":35.4161,"lon":51.152199},"J02":{"code":"BGW","airport":"BAGHDAD INTERNATIONAL AIRPORT","city":"Baghdad","lat":33.262501,"lon":44.2346},"J03":{"code":"KWI","airport":"KUWAIT INTERNATIONAL AIRPORT","city":"Kuwait City","lat":29.224487,"lon":47.969813},"J04":{"code":"BEY","airport":"BEIRUT-RAFIC HARIRI INTERNATIONAL AIRPORT","city":"Beirut","lat":33.819833,"lon":35.487443},"J05":{"code":"EVN","airport":"ZVARTNOTS INTERNATIONAL AIRPORT","city":"Yerevan","lat":40.148941,"lon":44.397887},"J06":{"code":"TBS","airport":"TBILISI INTERNATIONAL AIRPORT","city":"Tbilisi","lat":41.669201,"lon":44.9547},"J07":{"code":"KBL","airport":"KABUL INTERNATIONAL AIRPORT","city":"Kabul","lat":34.565899,"lon":69.212303},"J08":{"code":"ADE","airport":"ADEN INTERNATIONAL AIRPORT","city":"Aden","lat":12.829564,"lon":45.029976},"J09":{"code":"DAM","airport":"DAMASCUS INTERNATIONAL AIRPORT","city":"Damascus","lat":33.411499,"lon":36.515598},"J10":{"code":"SAW","airport":"ISTANBUL SABIHA GOKCEN INTERNATIONAL AIRPORT","city":"Pendik, Istanbul","lat":40.898602,"lon":29.3092},"J11":{"code":"TLV","airport":"BEN GURION AIRPORT","city":"Tel Aviv","lat":32.011398,"lon":34.8867},"J12":{"code":"RUH","airport":"KING KHALID INTERNATIONAL AIRPORT","city":"Riyadh","lat":24.9576,"lon":46.698799},"K01":{"code":"BRU","airport":"BRUSSELS AIRPORT","city":"Zaventem","lat":50.901402,"lon":4.48444},"K02":{"code":"LUX","airport":"LUXEMBOURG AIRPORT","city":"Luxembourg","lat":49.626845,"lon":6.212134},"K03":{"code":"OTP","airport":"BUCHAREST HENRI COANDA INTERNATIONAL AIRPORT","city":"Otopeni","lat":44.571792,"lon":26.103285},"K04":{"code":"SOF","airport":"SOFIA AIRPORT","city":"Sofia","lat":42.696357,"lon":23.417671},"K05":{"code":"BEG","airport":"BELGRADE NIKOLA TESLA AIRPORT","city":"Belgrade","lat":44.818401,"lon":20.309099},"K06":{"code":"TIA","airport":"TIRANA INTERNATIONAL AIRPORT","city":"Rinas","lat":41.4147,"lon":19.7206},"K07":{"code":"PRG","airport":"PRAGUE VACLAV HAVEL AIRPORT","city":"Prague","lat":50.100874,"lon":14.259911},"K08":{"code":"KEF","airport":"KEFLAVIK INTERNATIONAL AIRPORT","city":"Reykjavík","lat":63.985001,"lon":-22.6056},"K09":{"code":"RIX","airport":"RIGA INTERNATIONAL AIRPORT","city":"Riga","lat":56.920752,"lon":23.970711},"K10":{"code":"MSQ","airport":"MINSK NATIONAL AIRPORT","city":"Minsk","lat":53.888071,"lon":28.039964},"K11":{"code":"RMO","airport":"CHISINAU INTERNATIONAL AIRPORT","city":"Chişinău","lat":46.92774,"lon":28.931704},"K12":{"code":"KBP","airport":"BORYSPIL INTERNATIONAL AIRPORT","city":"Boryspil","lat":50.345001,"lon":30.894699},"L01":{"code":"EZE","airport":"EZEIZA INTERNATIONAL AIRPORT","city":"Buenos Aires (Ezeiza)","lat":-34.8222,"lon":-58.5358},"L02":{"code":"VVI","airport":"VIRU VIRU INTERNATIONAL AIRPORT","city":"Santa Cruz","lat":-17.6448,"lon":-63.135399},"L03":{"code":"LIM","airport":"JORGE CHAVEZ INTERNATIONAL AIRPORT","city":"Lima","lat":-12.0219,"lon":-77.114305},"L04":{"code":"PBM","airport":"JOHAN ADOLF PENGEL INTERNATIONAL AIRPORT","city":"Paramaribo","lat":5.45283,"lon":-55.187801},"L05":{"code":"CCS","airport":"SIMON BOLIVAR INTERNATIONAL AIRPORT","city":"Maiquetía","lat":10.602214,"lon":-66.991174},"L06":{"code":"SDQ","airport":"LAS AMERICAS INTERNATIONAL AIRPORT","city":"Santo Domingo","lat":18.429701,"lon":-69.6689},"L07":{"code":"PLS","airport":"PROVIDENCIALES INTERNATIONAL AIRPORT","city":"Providenciales","lat":21.773697,"lon":-72.268321},"L08":{"code":"ANU","airport":"V.C. BIRD INTERNATIONAL AIRPORT","city":"Osbourn","lat":17.1367,"lon":-61.792702},"L09":{"code":"SCL","airport":"ARTURO MERINO BENITEZ INTERNATIONAL AIRPORT","city":"Santiago","lat":-33.393002,"lon":-70.785797},"L10":{"code":"YTZ","airport":"BILLY BISHOP TORONTO CITY AIRPORT","city":"Toronto","lat":43.627852,"lon":-79.39553},"L11":{"code":"CHS","airport":"CHARLESTON INTERNATIONAL AIRPORT","city":"Charleston","lat":32.896159,"lon":-80.038151},"L12":{"code":"GDL","airport":"GUADALAJARA INTERNATIONAL AIRPORT","city":"Guadalajara","lat":20.523342,"lon":-103.310108},"M01":{"code":"ADD","airport":"ADDIS ABABA BOLE INTERNATIONAL AIRPORT","city":"Addis Ababa","lat":8.97789,"lon":38.799301},"M02":{"code":"NBO","airport":"JOMO KENYATTA INTERNATIONAL AIRPORT","city":"Nairobi","lat":-1.318886,"lon":36.928233},"M03":{"code":"JNB","airport":"O.R. TAMBO INTERNATIONAL AIRPORT","city":"Johannesburg","lat":-26.140081,"lon":28.246801},"M04":{"code":"CMN","airport":"CASABLANCA MOHAMMED V INTERNATIONAL AIRPORT","city":"Casablanca","lat":33.3675,"lon":-7.58997},"M05":{"code":"ALG","airport":"ALGIERS HOUARI BOUMEDIENE AIRPORT","city":"Algiers","lat":36.693886,"lon":3.214531},"M06":{"code":"TUN","airport":"TUNIS-CARTHAGE INTERNATIONAL AIRPORT","city":"Tunis","lat":36.851002,"lon":10.2272},"M07":{"code":"DAR","airport":"JULIUS NYERERE INTERNATIONAL AIRPORT","city":"Dar es Salaam","lat":-6.873499,"lon":39.207288},"M08":{"code":"LOS","airport":"MURTALA MUHAMMED INTERNATIONAL AIRPORT","city":"Lagos","lat":6.57737,"lon":3.32116},"M09":{"code":"ACC","airport":"KOTOKA INTERNATIONAL AIRPORT","city":"Accra","lat":5.60519,"lon":-0.166786},"M10":{"code":"DSS","airport":"BLAISE DIAGNE INTERNATIONAL AIRPORT","city":"Dakar","lat":14.670878,"lon":-17.072829},"M11":{"code":"KGL","airport":"KIGALI INTERNATIONAL AIRPORT","city":"Kigali","lat":-1.96863,"lon":30.1395},"M12":{"code":"LAD","airport":"QUATRO DE FEVEREIRO INTERNATIONAL AIRPORT","city":"Luanda","lat":-8.85837,"lon":13.2312},"N01":{"code":"EBB","airport":"ENTEBBE INTERNATIONAL AIRPORT","city":"Entebbe","lat":0.042386,"lon":32.443501},"N02":{"code":"DLA","airport":"DOUALA INTERNATIONAL AIRPORT","city":"Douala","lat":4.00608,"lon":9.71948},"N03":{"code":"ABJ","airport":"FELIX-HOUPHOUET-BOIGNY INTERNATIONAL AIRPORT","city":"Abidjan","lat":5.26139,"lon":-3.92629},"N04":{"code":"WDH","airport":"HOSEA KUTAKO INTERNATIONAL AIRPORT","city":"Windhoek","lat":-22.4799,"lon":17.4709},"N05":{"code":"HRE","airport":"ROBERT GABRIEL MUGABE INTERNATIONAL AIRPORT","city":"Harare","lat":-17.931801,"lon":31.0928},"N06":{"code":"MPM","airport":"MAPUTO INTERNATIONAL AIRPORT","city":"Maputo","lat":-25.920799,"lon":32.572601},"N07":{"code":"GBE","airport":"SIR SERETSE KHAMA INTERNATIONAL AIRPORT","city":"Gaborone","lat":-24.555201,"lon":25.9182},"N08":{"code":"TNR","airport":"IVATO INTERNATIONAL AIRPORT","city":"Antananarivo","lat":-18.7969,"lon":47.478802},"N09":{"code":"SID","airport":"AMILCAR CABRAL INTERNATIONAL AIRPORT","city":"Espargos","lat":16.7414,"lon":-22.9494},"N10":{"code":"NKC","airport":"NOUAKCHOTT-OUMTOUNSY INTERNATIONAL AIRPORT","city":"Nouakchott","lat":18.31,"lon":-15.969722},"N11":{"code":"LFW","airport":"LOME-TOKOIN INTERNATIONAL AIRPORT","city":"Lomé","lat":6.16561,"lon":1.25451},"N12":{"code":"SSG","airport":"MALABO INTERNATIONAL AIRPORT","city":"Malabo","lat":3.75527,"lon":8.70872},"S01":{"code":"HND","airport":"TOKYO HANEDA AIRPORT","city":"Tokyo","lat":35.549678,"lon":139.786958},"S02":{"code":"TPE","airport":"TAIWAN TAOYUAN INTERNATIONAL AIRPORT","city":"Taoyuan","lat":25.0777,"lon":121.233002},"S03":{"code":"YYC","airport":"CALGARY INTERNATIONAL AIRPORT","city":"Calgary","lat":51.118822,"lon":-114.009933},"S04":{"code":"SEA","airport":"SEATTLE-TACOMA INTERNATIONAL AIRPORT","city":"Seattle","lat":47.447943,"lon":-122.310276},"S05":{"code":"BRU","airport":"BRUSSELS AIRPORT","city":"Zaventem","lat":50.901402,"lon":4.48444},"S06":{"code":"AKL","airport":"AUCKLAND AIRPORT","city":"Auckland","lat":-37.01199,"lon":174.786331},"S07":{"code":"JFK","airport":"JOHN F. KENNEDY INTERNATIONAL AIRPORT","city":"New York","lat":40.639447,"lon":-73.779317},"S08":{"code":"TPE","airport":"TAIWAN TAOYUAN INTERNATIONAL AIRPORT","city":"Taoyuan","lat":25.0777,"lon":121.233002},"S09":{"code":"SIN","airport":"SINGAPORE CHANGI AIRPORT","city":"Singapore","lat":1.35019,"lon":103.994003},"S10":{"code":"HND","airport":"TOKYO HANEDA AIRPORT","city":"Tokyo","lat":35.549678,"lon":139.786958},"S11":{"code":"HEL","airport":"HELSINKI AIRPORT","city":"Helsinki (Vantaa)","lat":60.318363,"lon":24.963341},"S12":{"code":"SYD","airport":"SYDNEY KINGSFORD SMITH AIRPORT","city":"Sydney (Mascot)","lat":-33.946098,"lon":151.177002},"T01":{"code":"BRU","airport":"BRUSSELS AIRPORT","city":"Zaventem","lat":50.901402,"lon":4.48444},"T02":{"code":"BRU","airport":"BRUSSELS AIRPORT","city":"Zaventem","lat":50.901402,"lon":4.48444},"T03":{"code":"AUH","airport":"ZAYED INTERNATIONAL AIRPORT","city":"Abu Dhabi","lat":24.440966,"lon":54.649237},"T04":{"code":"DOH","airport":"HAMAD INTERNATIONAL AIRPORT","city":"Doha","lat":25.273056,"lon":51.608056},"T05":{"code":"DXB","airport":"DUBAI INTERNATIONAL AIRPORT","city":"Dubai","lat":25.24979,"lon":55.370992},"T06":{"code":"HND","airport":"TOKYO HANEDA AIRPORT","city":"Tokyo","lat":35.549678,"lon":139.786958},"T07":{"code":"TPE","airport":"TAIWAN TAOYUAN INTERNATIONAL AIRPORT","city":"Taoyuan","lat":25.0777,"lon":121.233002},"T08":{"code":"ICN","airport":"SEOUL INCHEON INTERNATIONAL AIRPORT","city":"Seoul","lat":37.469101,"lon":126.450996},"T09":{"code":"HND","airport":"TOKYO HANEDA AIRPORT","city":"Tokyo","lat":35.549678,"lon":139.786958},"T10":{"code":"CTS","airport":"NEW CHITOSE AIRPORT","city":"Sapporo","lat":42.774753,"lon":141.690414},"T11":{"code":"SEA","airport":"SEATTLE-TACOMA INTERNATIONAL AIRPORT","city":"Seattle","lat":47.447943,"lon":-122.310276},"T12":{"code":"PVG","airport":"SHANGHAI PUDONG INTERNATIONAL AIRPORT","city":"Shanghai (Pudong)","lat":31.1434,"lon":121.805}};
+
+    const COUNTRY_REGION = {
+      "Afghanistan": "Central Asia",
+      "Albania": "Southern Europe",
+      "Algeria": "North Africa",
+      "Angola": "Africa",
+      "Antigua and Barbuda": "Caribbean",
+      "Argentina": "Latin America",
+      "Armenia": "Caucasus",
+      "Australia": "Oceania",
+      "Austria": "Central Europe",
+      "Azerbaijan": "Caucasus",
+      "Bahamas": "Caribbean",
+      "Bahrain": "Middle East",
+      "Bangladesh": "South Asia",
+      "Belarus": "Eastern Europe",
+      "Belgium": "Western Europe",
+      "Bhutan": "South Asia",
+      "Bolivia": "Latin America",
+      "Botswana": "Africa",
+      "Brazil": "Latin America",
+      "Brunei": "Southeast Asia",
+      "Bulgaria": "Eastern Europe",
+      "Cambodia": "Southeast Asia",
+      "Cameroon": "Africa",
+      "Canada": "North America",
+      "Cape Verde": "Africa",
+      "Cayman Islands": "Caribbean",
+      "Chile": "Latin America",
+      "China": "East Asia",
+      "Colombia": "Latin America",
+      "Cote d'Ivoire": "Africa",
+      "Croatia": "Southern Europe",
+      "Cyprus": "Southern Europe",
+      "Czechia": "Central Europe",
+      "Denmark": "Nordic",
+      "Dominican Republic": "Caribbean",
+      "Egypt": "North Africa",
+      "Equatorial Guinea": "Africa",
+      "Ethiopia": "Africa",
+      "Fiji": "Oceania",
+      "Finland": "Nordic",
+      "France": "Western Europe",
+      "French Polynesia": "Oceania",
+      "Georgia": "Caucasus",
+      "Germany": "Central Europe",
+      "Ghana": "Africa",
+      "Greece": "Southern Europe",
+      "Hong Kong": "East Asia",
+      "Hungary": "Central Europe",
+      "Iceland": "Nordic",
+      "India": "South Asia",
+      "Indonesia": "Southeast Asia",
+      "Iran": "Middle East",
+      "Iraq": "Middle East",
+      "Ireland": "Western Europe",
+      "Israel": "Middle East",
+      "Italy": "Southern Europe",
+      "Japan": "East Asia",
+      "Jordan": "Middle East",
+      "Kazakhstan": "Central Asia",
+      "Kenya": "Africa",
+      "Kuwait": "Middle East",
+      "Kyrgyzstan": "Central Asia",
+      "Laos": "Southeast Asia",
+      "Latvia": "Nordic",
+      "Lebanon": "Middle East",
+      "Luxembourg": "Western Europe",
+      "Madagascar": "Indian Ocean",
+      "Malaysia": "Southeast Asia",
+      "Maldives": "Indian Ocean",
+      "Malta": "Southern Europe",
+      "Mauritania": "Africa",
+      "Mauritius": "Indian Ocean",
+      "Mexico": "Latin America",
+      "Moldova": "Eastern Europe",
+      "Mongolia": "East Asia",
+      "Morocco": "North Africa",
+      "Mozambique": "Africa",
+      "Myanmar": "Southeast Asia",
+      "Namibia": "Africa",
+      "Nepal": "South Asia",
+      "Netherlands": "Western Europe",
+      "New Zealand": "Oceania",
+      "Nigeria": "Africa",
+      "North Korea": "East Asia",
+      "Norway": "Nordic",
+      "Oman": "Middle East",
+      "Pakistan": "South Asia",
+      "Panama": "Latin America",
+      "Peru": "Latin America",
+      "Philippines": "Southeast Asia",
+      "Poland": "Central Europe",
+      "Portugal": "Southern Europe",
+      "Qatar": "Middle East",
+      "Romania": "Eastern Europe",
+      "Russia": "Eastern Europe",
+      "Rwanda": "Africa",
+      "Saudi Arabia": "Middle East",
+      "Senegal": "Africa",
+      "Serbia": "Southern Europe",
+      "Seychelles": "Indian Ocean",
+      "Singapore": "Southeast Asia",
+      "South Africa": "Africa",
+      "South Korea": "East Asia",
+      "Spain": "Southern Europe",
+      "Sri Lanka": "South Asia",
+      "Suriname": "Latin America",
+      "Switzerland": "Central Europe",
+      "Syria": "Middle East",
+      "Taiwan": "East Asia",
+      "Tajikistan": "Central Asia",
+      "Tanzania": "Africa",
+      "Thailand": "Southeast Asia",
+      "Togo": "Africa",
+      "Trinidad and Tobago": "Caribbean",
+      "Tunisia": "North Africa",
+      "Turkey": "Middle East",
+      "Turkmenistan": "Central Asia",
+      "Turks and Caicos Islands": "Caribbean",
+      "Uganda": "Africa",
+      "Ukraine": "Eastern Europe",
+      "United Arab Emirates": "Middle East",
+      "United Kingdom": "Western Europe",
+      "United States": "North America",
+      "Uzbekistan": "Central Asia",
+      "Venezuela": "Latin America",
+      "Vietnam": "Southeast Asia",
+      "Yemen": "Middle East",
+      "Zimbabwe": "Africa"
+};
+
+    const REGION_ORDER = [
+      "North America",
+      "Latin America",
+      "Caribbean",
+      "Western Europe",
+      "Central Europe",
+      "Nordic",
+      "Southern Europe",
+      "Eastern Europe",
+      "East Asia",
+      "Southeast Asia",
+      "South Asia",
+      "Middle East",
+      "Central Asia",
+      "Caucasus",
+      "North Africa",
+      "Africa",
+      "Indian Ocean",
+      "Oceania",
+      "Other"
+    ];
+
+    const COUNTRY_COORDS = {
+      "Afghanistan": [
+            33.9,
+            67.7
+      ],
+      "Albania": [
+            41.2,
+            20.2
+      ],
+      "Algeria": [
+            28.0,
+            2.6
+      ],
+      "Angola": [
+            -11.2,
+            17.9
+      ],
+      "Antigua and Barbuda": [
+            17.1,
+            -61.8
+      ],
+      "Argentina": [
+            -38.4,
+            -63.6
+      ],
+      "Armenia": [
+            40.1,
+            45.0
+      ],
+      "Australia": [
+            -25.3,
+            133.8
+      ],
+      "Austria": [
+            47.5,
+            14.6
+      ],
+      "Azerbaijan": [
+            40.1,
+            47.6
+      ],
+      "Bahamas": [
+            25.0,
+            -77.4
+      ],
+      "Bahrain": [
+            26.1,
+            50.6
+      ],
+      "Bangladesh": [
+            23.7,
+            90.4
+      ],
+      "Belarus": [
+            53.7,
+            27.9
+      ],
+      "Belgium": [
+            50.8,
+            4.5
+      ],
+      "Bhutan": [
+            27.5,
+            90.4
+      ],
+      "Bolivia": [
+            -16.3,
+            -63.6
+      ],
+      "Botswana": [
+            -22.3,
+            24.7
+      ],
+      "Brazil": [
+            -10.8,
+            -52.9
+      ],
+      "Brunei": [
+            4.5,
+            114.7
+      ],
+      "Bulgaria": [
+            42.7,
+            25.5
+      ],
+      "Cambodia": [
+            12.6,
+            104.9
+      ],
+      "Cameroon": [
+            5.7,
+            12.7
+      ],
+      "Canada": [
+            56.1,
+            -106.3
+      ],
+      "Cape Verde": [
+            16.0,
+            -24.0
+      ],
+      "Cayman Islands": [
+            19.3,
+            -81.2
+      ],
+      "Chile": [
+            -35.7,
+            -71.5
+      ],
+      "China": [
+            35.9,
+            104.2
+      ],
+      "Colombia": [
+            4.6,
+            -74.1
+      ],
+      "Cote d'Ivoire": [
+            7.5,
+            -5.5
+      ],
+      "Croatia": [
+            45.1,
+            15.2
+      ],
+      "Cyprus": [
+            35.1,
+            33.4
+      ],
+      "Czechia": [
+            49.8,
+            15.5
+      ],
+      "Denmark": [
+            56.0,
+            10.0
+      ],
+      "Dominican Republic": [
+            18.7,
+            -70.2
+      ],
+      "Egypt": [
+            26.8,
+            30.8
+      ],
+      "Equatorial Guinea": [
+            1.7,
+            10.3
+      ],
+      "Ethiopia": [
+            9.1,
+            40.5
+      ],
+      "Fiji": [
+            -17.7,
+            178.1
+      ],
+      "Finland": [
+            61.9,
+            25.7
+      ],
+      "France": [
+            46.2,
+            2.2
+      ],
+      "French Polynesia": [
+            -17.7,
+            -149.4
+      ],
+      "Georgia": [
+            42.3,
+            43.4
+      ],
+      "Germany": [
+            51.2,
+            10.5
+      ],
+      "Ghana": [
+            7.9,
+            -1.0
+      ],
+      "Greece": [
+            39.1,
+            22.9
+      ],
+      "Hong Kong": [
+            22.3,
+            114.2
+      ],
+      "Hungary": [
+            47.2,
+            19.5
+      ],
+      "Iceland": [
+            64.9,
+            -19.0
+      ],
+      "India": [
+            20.6,
+            78.9
+      ],
+      "Indonesia": [
+            -2.5,
+            118.0
+      ],
+      "Iran": [
+            32.4,
+            53.7
+      ],
+      "Iraq": [
+            33.2,
+            43.7
+      ],
+      "Ireland": [
+            53.4,
+            -8.2
+      ],
+      "Israel": [
+            31.0,
+            35.0
+      ],
+      "Italy": [
+            42.8,
+            12.6
+      ],
+      "Japan": [
+            36.2,
+            138.3
+      ],
+      "Jordan": [
+            31.2,
+            36.2
+      ],
+      "Kazakhstan": [
+            48.0,
+            66.9
+      ],
+      "Kenya": [
+            -0.0,
+            37.9
+      ],
+      "Kuwait": [
+            29.3,
+            47.5
+      ],
+      "Kyrgyzstan": [
+            41.2,
+            74.8
+      ],
+      "Laos": [
+            19.9,
+            102.5
+      ],
+      "Latvia": [
+            56.9,
+            24.6
+      ],
+      "Lebanon": [
+            33.9,
+            35.9
+      ],
+      "Luxembourg": [
+            49.8,
+            6.1
+      ],
+      "Madagascar": [
+            -18.8,
+            46.9
+      ],
+      "Malaysia": [
+            4.2,
+            102.0
+      ],
+      "Maldives": [
+            3.2,
+            73.2
+      ],
+      "Malta": [
+            35.9,
+            14.4
+      ],
+      "Mauritania": [
+            21.0,
+            -10.9
+      ],
+      "Mauritius": [
+            -20.2,
+            57.5
+      ],
+      "Mexico": [
+            23.6,
+            -102.5
+      ],
+      "Moldova": [
+            47.4,
+            28.4
+      ],
+      "Mongolia": [
+            46.9,
+            103.8
+      ],
+      "Morocco": [
+            31.8,
+            -7.1
+      ],
+      "Mozambique": [
+            -18.7,
+            35.5
+      ],
+      "Myanmar": [
+            21.9,
+            95.9
+      ],
+      "Namibia": [
+            -22.9,
+            18.5
+      ],
+      "Nepal": [
+            28.4,
+            84.1
+      ],
+      "Netherlands": [
+            52.1,
+            5.3
+      ],
+      "New Zealand": [
+            -40.9,
+            174.9
+      ],
+      "Nigeria": [
+            9.1,
+            8.7
+      ],
+      "North Korea": [
+            40.3,
+            127.5
+      ],
+      "Norway": [
+            60.5,
+            8.5
+      ],
+      "Oman": [
+            21.5,
+            55.9
+      ],
+      "Pakistan": [
+            30.4,
+            69.3
+      ],
+      "Panama": [
+            8.5,
+            -80.8
+      ],
+      "Peru": [
+            -9.2,
+            -75.0
+      ],
+      "Philippines": [
+            12.9,
+            122.8
+      ],
+      "Poland": [
+            51.9,
+            19.1
+      ],
+      "Portugal": [
+            39.4,
+            -8.2
+      ],
+      "Qatar": [
+            25.3,
+            51.2
+      ],
+      "Romania": [
+            45.9,
+            24.9
+      ],
+      "Russia": [
+            61.5,
+            96.0
+      ],
+      "Rwanda": [
+            -1.9,
+            29.9
+      ],
+      "Saudi Arabia": [
+            23.9,
+            45.1
+      ],
+      "Senegal": [
+            14.5,
+            -14.5
+      ],
+      "Serbia": [
+            44.0,
+            20.8
+      ],
+      "Seychelles": [
+            -4.7,
+            55.5
+      ],
+      "Singapore": [
+            1.35,
+            103.8
+      ],
+      "South Africa": [
+            -30.6,
+            22.9
+      ],
+      "South Korea": [
+            36.5,
+            127.8
+      ],
+      "Spain": [
+            40.5,
+            -3.7
+      ],
+      "Sri Lanka": [
+            7.9,
+            80.8
+      ],
+      "Suriname": [
+            4.1,
+            -56.0
+      ],
+      "Switzerland": [
+            46.8,
+            8.2
+      ],
+      "Syria": [
+            34.8,
+            38.9
+      ],
+      "Taiwan": [
+            23.7,
+            121.0
+      ],
+      "Tajikistan": [
+            38.9,
+            71.0
+      ],
+      "Tanzania": [
+            -6.4,
+            34.9
+      ],
+      "Thailand": [
+            15.9,
+            100.9
+      ],
+      "Togo": [
+            8.6,
+            0.8
+      ],
+      "Trinidad and Tobago": [
+            10.7,
+            -61.2
+      ],
+      "Tunisia": [
+            34.0,
+            9.5
+      ],
+      "Turkey": [
+            39.0,
+            35.2
+      ],
+      "Turkmenistan": [
+            38.9,
+            59.6
+      ],
+      "Turks and Caicos Islands": [
+            21.7,
+            -71.8
+      ],
+      "Uganda": [
+            1.4,
+            32.3
+      ],
+      "Ukraine": [
+            48.4,
+            31.2
+      ],
+      "United Arab Emirates": [
+            23.4,
+            53.8
+      ],
+      "United Kingdom": [
+            54.0,
+            -2.4
+      ],
+      "United States": [
+            39.8,
+            -98.6
+      ],
+      "Uzbekistan": [
+            41.4,
+            64.6
+      ],
+      "Venezuela": [
+            6.4,
+            -66.6
+      ],
+      "Vietnam": [
+            14.1,
+            108.3
+      ],
+      "Yemen": [
+            15.6,
+            48.5
+      ],
+      "Zimbabwe": [
+            -19.0,
+            29.2
+      ]
+};
+
+    let assetManifest;
+
+    async function getAssetManifest() {
+      if (assetManifest !== undefined) return assetManifest;
+      try {
+        const response = await fetch(CONFIG.manifest);
+        if (!response.ok) throw new Error("No manifest");
+        assetManifest = await response.json();
+      } catch (error) {
+        assetManifest = null;
+      }
+      return assetManifest;
+    }
+
+    async function readPngDirectory(dir) {
+      const manifest = await getAssetManifest();
+      const manifestFiles = manifest?.directories?.[dir];
+      if (Array.isArray(manifestFiles)) {
+        return manifestFiles
+          .filter((file) => file.endsWith(".png"))
+          .sort((a, b) => a.localeCompare(b));
+      }
+
+      const response = await fetch(`${dir}/`);
+      if (!response.ok) {
+        throw new Error(`Cannot read ${dir}`);
+      }
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return [...doc.querySelectorAll("a")]
+        .map((link) => decodeURIComponent(link.getAttribute("href") || ""))
+        .map((href) => href.split("/").pop())
+        .filter((file) => file.endsWith(".png"))
+        .sort((a, b) => a.localeCompare(b));
+    }
+
+    function finalKey(file) {
+      return file.replace(/-front-final\.png$/, "");
+    }
+
+    function niceName(key) {
+      return key
+        .replace(/^[A-Z][0-9]{2}-/, "")
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    }
+
+    function srcFor(dir, file) {
+      return `${dir}/${file}`;
+    }
+
+    function thumbFile(file) {
+      return file.replace(/\.png$/, ".webp");
+    }
+
+    function manifestHas(dir, file) {
+      const files = assetManifest?.directories?.[dir];
+      return Array.isArray(files) && files.includes(file);
+    }
+
+    function displaySrc(row) {
+      const file = row.finalFile;
+      const thumb = file ? thumbFile(file) : "";
+      return thumb && manifestHas(CONFIG.finalThumbDir, thumb) ? srcFor(CONFIG.finalThumbDir, thumb) : srcFor(CONFIG.finalDir, file);
+    }
+
+    function card(row, index) {
+      const statusClass = row.finalFile ? "ok" : "missing";
+      const statusText = row.finalFile ? "Ready" : "Missing";
+      const image = row.finalFile
+        ? `<img loading="lazy" src="${displaySrc(row)}" alt="${row.id} ${row.name} card" data-full="${srcFor(CONFIG.finalDir, row.finalFile)}">`
+        : `<div class="empty">Missing card</div>`;
+
+      return `
+        <article class="card" data-index="${index}" data-search="${`${row.id} ${row.name} ${row.country} ${row.region} ${row.airportCode} ${row.airportName} ${row.city} ${row.key}`.toLowerCase()}">
+          <div class="card-head">
+            <div class="title">${row.id}<span>${row.name} · ${row.airportCode} · ${row.city || row.country}</span></div>
+            <div class="status"><span class="dot ${statusClass}"></span>${statusText}</div>
+          </div>
+          <div class="image-slot">${image}</div>
+        </article>
+      `;
+    }
+
+    function rowMatchesFilters(row) {
+      const query = elements.search.value.trim().toLowerCase();
+      const series = elements.seriesFilter.value;
+      const country = elements.countryFilter.value;
+      const region = elements.regionFilter.value;
+      const matchesQuery = !query || `${row.id} ${row.name} ${row.country} ${row.region} ${row.airportCode} ${row.airportName} ${row.city} ${row.key}`.toLowerCase().includes(query);
+      const matchesSeries = series === "all" || row.series === series;
+      const matchesCountry = country === "all" || row.country === country;
+      const matchesRegion = region === "all" || row.region === region;
+      return matchesQuery && matchesSeries && matchesCountry && matchesRegion;
+    }
+
+    function projectPoint(lat, lon) {
+      return {
+        x: ((lon + 180) / 360) * 100,
+        y: ((90 - lat) / 180) * 100
+      };
+    }
+
+    function finalSrc(row, full = false) {
+      if (!row.finalFile) return "";
+      return full ? srcFor(CONFIG.finalDir, row.finalFile) : displaySrc(row);
+    }
+
+    function renderMap(rows) {
+      const airportSeen = new Map();
+      elements.markerLayer.innerHTML = rows.map((row, index) => {
+        if (row.lat == null || row.lon == null || !row.finalFile) return "";
+        const count = airportSeen.get(row.airportCode) || 0;
+        airportSeen.set(row.airportCode, count + 1);
+        const angle = count * 2.399963;
+        const radius = Math.min(3.2, 0.42 + count * 0.055);
+        const point = projectPoint(row.lat, row.lon);
+        const x = Math.max(1.5, Math.min(98.5, point.x + Math.cos(angle) * radius));
+        const y = Math.max(2.5, Math.min(97.5, point.y + Math.sin(angle) * radius));
+        return `<button class="map-marker" type="button" style="left:${x}%;top:${y}%" data-index="${index}" title="${row.id} ${row.name} · ${row.airportCode}"></button>`;
+      }).join("");
+    }
+
+    function openMapPopup(row, marker) {
+      const x = parseFloat(marker.style.left);
+      const y = parseFloat(marker.style.top);
+      const nearRight = x > 64;
+      const nearBottom = y > 58;
+      elements.markerLayer.querySelectorAll(".map-marker").forEach((item) => item.classList.remove("active"));
+      marker.classList.add("active");
+      elements.mapPopup.innerHTML = `
+        <div class="map-popup-title">
+          <span>${row.name} · ${row.country}</span>
+          <button type="button" aria-label="Close map preview">x</button>
+        </div>
+        <img src="${finalSrc(row)}" alt="${row.id} final card">
+      `;
+      elements.mapPopup.style.left = nearRight ? "auto" : `calc(${x}% + 14px)`;
+      elements.mapPopup.style.right = nearRight ? `calc(${100 - x}% + 14px)` : "auto";
+      elements.mapPopup.style.top = nearBottom ? "auto" : `calc(${y}% + 14px)`;
+      elements.mapPopup.style.bottom = nearBottom ? `calc(${100 - y}% + 14px)` : "auto";
+      elements.mapPopup.classList.add("open");
+    }
+
+    function closeMapPopup() {
+      elements.mapPopup.classList.remove("open");
+      elements.markerLayer.querySelectorAll(".map-marker").forEach((item) => item.classList.remove("active"));
+    }
+
+    function applyFilters(rows) {
+      let visible = 0;
+      let selectedHidden = false;
+
+      document.querySelectorAll(".card").forEach((cardEl) => {
+        const row = rows[Number(cardEl.dataset.index)];
+        const show = rowMatchesFilters(row);
+        cardEl.classList.toggle("hidden", !show);
+        if (show) visible += 1;
+      });
+
+      document.querySelectorAll(".map-marker").forEach((marker) => {
+        const row = rows[Number(marker.dataset.index)];
+        const show = rowMatchesFilters(row);
+        marker.classList.toggle("hidden", !show);
+        if (!show && marker.classList.contains("active")) selectedHidden = true;
+      });
+
+      if (selectedHidden) closeMapPopup();
+
+      elements.emptyState.classList.toggle("show", visible === 0);
+    }
+
+    function bind(rows) {
+      elements.viewButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          elements.viewButtons.forEach((item) => item.classList.toggle("active", item === button));
+          const isMap = button.dataset.view === "map";
+          elements.grid.classList.toggle("hidden", isMap);
+          elements.mapView.classList.toggle("active", isMap);
+          closeMapPopup();
+        });
+      });
+      elements.search.addEventListener("input", () => applyFilters(rows));
+      elements.seriesFilter.addEventListener("change", () => applyFilters(rows));
+      elements.countryFilter.addEventListener("change", () => {
+        if (elements.countryFilter.value !== "all") elements.regionFilter.value = "all";
+        applyFilters(rows);
+      });
+      elements.regionFilter.addEventListener("change", () => {
+        if (elements.regionFilter.value !== "all") elements.countryFilter.value = "all";
+        applyFilters(rows);
+      });
+      elements.columns.addEventListener("input", () => {
+        elements.grid.style.setProperty("--cols", elements.columns.value);
+      });
+      elements.grid.addEventListener("click", (event) => {
+        const img = event.target.closest("img[data-full]");
+        if (!img) return;
+        elements.lightboxImage.src = img.dataset.full;
+        elements.lightboxImage.alt = img.alt;
+        elements.lightbox.classList.add("open");
+        elements.lightbox.setAttribute("aria-hidden", "false");
+      });
+      elements.markerLayer.addEventListener("pointerover", (event) => {
+        const marker = event.target.closest(".map-marker");
+        if (!marker) return;
+        openMapPopup(rows[Number(marker.dataset.index)], marker);
+      });
+      elements.markerLayer.addEventListener("click", (event) => {
+        const marker = event.target.closest(".map-marker");
+        if (!marker) return;
+        openMapPopup(rows[Number(marker.dataset.index)], marker);
+      });
+      elements.mapView.addEventListener("click", (event) => {
+        if (event.target.closest(".map-marker") || event.target.closest(".map-popup")) return;
+        closeMapPopup();
+      });
+      elements.mapPopup.addEventListener("click", (event) => {
+        if (event.target.closest("button")) closeMapPopup();
+      });
+      elements.closeLightbox.addEventListener("click", closeLightbox);
+      elements.lightbox.addEventListener("click", (event) => {
+        if (event.target === elements.lightbox) closeLightbox();
+      });
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeLightbox();
+      });
+    }
+
+    function closeLightbox() {
+      elements.lightbox.classList.remove("open");
+      elements.lightbox.setAttribute("aria-hidden", "true");
+      elements.lightboxImage.removeAttribute("src");
+    }
+
+    async function init() {
+      try {
+        const finalFiles = await readPngDirectory(CONFIG.finalDir);
+        const finalByKey = new Map(finalFiles.map((file) => [finalKey(file), file]));
+        const keys = [...finalByKey.keys()].sort((a, b) => a.localeCompare(b));
+        const rows = keys.map((key) => ({
+          key,
+          id: key.slice(0, 3),
+          series: key.slice(0, 1),
+          name: CARD_META[key.slice(0, 3)]?.airline || niceName(key),
+          country: CARD_META[key.slice(0, 3)]?.country || "Unknown",
+          region: COUNTRY_REGION[CARD_META[key.slice(0, 3)]?.country] || "Other",
+          airportCode: AIRPORT_META[key.slice(0, 3)]?.code || "",
+          airportName: AIRPORT_META[key.slice(0, 3)]?.airport || "",
+          city: AIRPORT_META[key.slice(0, 3)]?.city || "",
+          lat: AIRPORT_META[key.slice(0, 3)]?.lat,
+          lon: AIRPORT_META[key.slice(0, 3)]?.lon,
+          finalFile: finalByKey.get(key)
+        }));
+
+        const seriesList = [...new Set(rows.map((row) => row.series))].sort((a, b) => a.localeCompare(b));
+        const countryCounts = rows.reduce((counts, row) => counts.set(row.country, (counts.get(row.country) || 0) + 1), new Map());
+        const regionCounts = rows.reduce((counts, row) => counts.set(row.region, (counts.get(row.region) || 0) + 1), new Map());
+        const countryList = [...countryCounts.keys()].sort((a, b) => a.localeCompare(b));
+        const regionList = [...regionCounts.keys()].sort((a, b) => {
+          const ai = REGION_ORDER.indexOf(a);
+          const bi = REGION_ORDER.indexOf(b);
+          if (ai !== -1 || bi !== -1) return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+          return a.localeCompare(b);
+        });
+        elements.seriesFilter.innerHTML = [
+          `<option value="all">All series</option>`,
+          ...seriesList.map((series) => `<option value="${series}">Series ${series}</option>`)
+        ].join("");
+        elements.countryFilter.innerHTML = [
+          `<option value="all">All countries (${rows.length})</option>`,
+          ...countryList.map((country) => `<option value="${country}">${country} (${countryCounts.get(country)})</option>`)
+        ].join("");
+        elements.regionFilter.innerHTML = [
+          `<option value="all">All regions (${rows.length})</option>`,
+          ...regionList.map((region) => `<option value="${region}">${region} (${regionCounts.get(region)})</option>`)
+        ].join("");
+        elements.grid.innerHTML = rows.map(card).join("");
+        renderMap(rows);
+        bind(rows);
+        applyFilters(rows);
+      } catch (error) {
+        elements.loadError.innerHTML = `<div class="load-error">${error.message}. Start a local static server from the project root and open this page through http://127.0.0.1, or rebuild assets/site-manifest.json.</div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 160" role="img" aria-labelledby="title desc">
+  <title id="title">D03-latam-airlines-flag</title>
+  <desc id="desc">Simplified local flag artwork for LATAM Airlines collectible airline card UI.</desc>
+  <rect width="256" height="80" fill="#fff"/>
+  <rect y="80" width="256" height="80" fill="#d52b1e"/>
+  <rect width="86" height="80" fill="#0039a6"/>
+  <path d="m43 18 8 25h26L56 58l8 25-21-15-21 15 8-25L9 43h26z" fill="#fff" transform="scale(.7) translate(18 10)"/>
+</svg>
